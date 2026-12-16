@@ -6,6 +6,8 @@
 #include "shell.h"
 #include "task.h"
 
+void	pong();
+
 extern struct ring	ft_stdin;
 extern struct ring	ft_stdout;
 
@@ -101,6 +103,8 @@ static void	execute_line(struct shell *sh, struct ring *ft_stdout)
 		help(ft_stdout);
 	else if (kstrcmp(sh->line, "print stack") == 0)
 		print_stack(ft_stdout);
+	else if (kstrcmp(sh->line, "pong") == 0)
+		pong();
 	else if (sh->line[0])
 		kputs(ft_stdout, "command not found\n");
 	kputs(ft_stdout, "\x1b[32m prompt> \x1b[0m");
