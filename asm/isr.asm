@@ -12,6 +12,7 @@ load_idt:
 	ret
 
 ; --- point d'entrée de l'IRQ clavier (vecteur 0x21) ---
+; ISR stands for "interrupt service routine"
 global isr21
 isr21:
 	pusha                ; sauvegarde les 8 registres généraux (32 o)
