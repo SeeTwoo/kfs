@@ -5,7 +5,7 @@
 
 extern struct ring kbd_ring;
 
-#define BALL_RADIUS 4
+#define RAD 4
 
 void	vga_enter_mode13h();
 void	vga_exit_mode13h();
@@ -29,30 +29,40 @@ void	graphic_screen_clear()
 
 void	draw_ball(u32 x, u32 y)
 {
-	for (u32 i = x - BALL_RADIUS; i < x + BALL_RADIUS; i++)
-		for (u32 j = y - BALL_RADIUS; j < y + BALL_RADIUS; j++)
+	for (u32 i = x - RAD; i < x + RAD; i++)
+		for (u32 j = y - RAD; j < y + RAD; j++)
 			put_pixel(i, j, 1);
 }
 
 void	draw_rectangle(i32 x, i32 y, i32 width, i32 height, i32 color)
 {
 	for (i32 i = 0; i < width; i++) {
-		for (i32 j = 0; j < height; i++)
-			VGA_FB[y * (320 + j) + x + i] = color;
+		for (i32 j = 0; j < height; j++)
+			VGA_FB[(y + j) * (320) + x + i] = color;
 	}
 }
 
 void	move_ball(i32 oldx, i32 oldy, i32 x, i32 y)
 {
-	i32	xgap = oldx - x;
-	i32	ygap = oldy - y;
+	i32	dx = oldx - x;
+	i32	dy = oldy - y;
 
-
-	for (i32 i = y - BALL_RADIUS; i < y + BALL_RADIUS; i++) {
-		VGA_FB[i * 320 + x - BALL_RADIUS] = 0;
-		VGA_FB[i * 320 + x + BALL_RADIUS + 1] = 1;
+	if (dx < 0) {
+		//going right
+		draw_rectangle(oldx - RAD, oldy - RAD, -dx, RAD * 2, 0);
+		draw_rectangle(oldx + RAD, y - RAD, -dx, RAD * 2, 1);
+	} else if (dx > 0){
+		//going left
+		draw_rectangle(oldx + RAD - dx, oldy - RAD, dx, RAD * 2, 0);
+		draw_rectangle(x - RAD, y - RAD, dx, RAD * 2, 1);
 	}
-
+	if (dy < 0) {
+		draw_rectangle(oldx - RAD, oldy - RAD, RAD * 2, -dy, 0);
+		draw_rectangle(x - RAD, y + RAD, RAD * 2, -dy, 1);
+	} else {
+		draw_rectangle(oldx - RAD, oldy + RAD - dy, RAD * 2, dy, 0);
+		draw_rectangle(x - RAD, y - RAD, RAD * 2, dy, 1);
+	}
 }
 
 void	pong()
@@ -62,13 +72,18 @@ void	pong()
 	u32	count = 0;
 
 	vga_enter_mode13h();
+	draw_rectangle(ball_x - RAD, ball_y - RAD, RAD * 2, RAD * 2, 1);
 	while (1) {
-		if (count % 5000000 == 0) {
-			move_ball(ball_x, ball_y, ball_x + 1, ball_y);
+		if (count % 2500000 == 0) {
+			i32	oldx = ball_x;
+			i32	oldy = ball_y;
+
+			ball_y -= 2;
 			ball_x++;
+			move_ball(oldx, oldy, ball_x, ball_y);
 		}
 		count++;
-		if (ball_x == 314)
+		if (ball_y <= 5)
 			break;
 	}
 	vga_exit_mode13h();
