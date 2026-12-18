@@ -42,6 +42,8 @@ void	draw_rectangle(i32 x, i32 y, i32 width, i32 height, i32 color)
 	}
 }
 
+
+//make sure the x and y step don't overlap to gain vga writes
 void	move_ball(i32 oldx, i32 oldy, i32 x, i32 y)
 {
 	i32	dx = oldx - x;
@@ -57,34 +59,65 @@ void	move_ball(i32 oldx, i32 oldy, i32 x, i32 y)
 		draw_rectangle(x - RAD, y - RAD, dx, RAD * 2, 1);
 	}
 	if (dy < 0) {
+		//going down
 		draw_rectangle(oldx - RAD, oldy - RAD, RAD * 2, -dy, 0);
-		draw_rectangle(x - RAD, y + RAD, RAD * 2, -dy, 1);
+		draw_rectangle(x - RAD, y + RAD + dy, RAD * 2, -dy, 1);
 	} else {
+		//going up
 		draw_rectangle(oldx - RAD, oldy + RAD - dy, RAD * 2, dy, 0);
 		draw_rectangle(x - RAD, y - RAD, RAD * 2, dy, 1);
 	}
 }
 
-void	pong()
+void	test_direction(i32 x_step, i32 y_step)
 {
 	i32	ball_x = 160;
 	i32	ball_y = 100;
 	u32	count = 0;
 
-	vga_enter_mode13h();
 	draw_rectangle(ball_x - RAD, ball_y - RAD, RAD * 2, RAD * 2, 1);
 	while (1) {
 		if (count % 2500000 == 0) {
 			i32	oldx = ball_x;
 			i32	oldy = ball_y;
 
-			ball_y -= 2;
-			ball_x++;
+			ball_y += y_step;
+			ball_x += x_step;
 			move_ball(oldx, oldy, ball_x, ball_y);
 		}
 		count++;
-		if (ball_y <= 5)
+		if (ball_y <= 5 || ball_y >= 195 || ball_x <= 5 || ball_x >= 315)
 			break;
 	}
+}
+
+void	pong()
+{
+	vga_enter_mode13h();
+
+	test_direction(1, 0);
+
+	test_direction(2, 1);
+	test_direction(1, 1);
+	test_direction(1, 2);
+
+	test_direction(0, 1);
+
+	test_direction(-1, 2);
+	test_direction(-1, 1);
+	test_direction(-2, 1);
+
+	test_direction(-1, 0);
+
+	test_direction(-2, -1);
+	test_direction(-1, -1);
+	test_direction(-1, -2);
+
+	test_direction(0, -1);
+
+	test_direction(1, -2);
+	test_direction(1, -1);
+	test_direction(2, -1);
+
 	vga_exit_mode13h();
 }
